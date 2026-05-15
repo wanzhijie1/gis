@@ -1,0 +1,23 @@
+.gitignore
+  dd1c449e381100cd 108
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.3.4",
+  "base_commit_sha": "b94e58a224279278bfa3288b33043849f3983e51",
+  "prompts": {
+    "dd1c449e381100cd": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "a0fe774a-2917-49ec-809c-d1146b272cdf",
+        "model": " glm-5.1"
+      },
+      "human_author": "Jack Wan1",
+      "messages": [],
+      "total_additions": 1,
+      "total_deletions": 2,
+      "accepted_lines": 1,
+      "overriden_lines": 0
+    }
+  }
+}
