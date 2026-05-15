@@ -1,0 +1,194 @@
+@import './variables.scss';
+
+.map-page {
+  display: flex;
+  height: calc(100vh - 56px);
+  
+  &__sidebar {
+    width: 320px;
+    background: $bg-base;
+    border-right: 1px solid $border-light;
+    padding: 16px;
+    overflow-y: auto;
+    flex-shrink: 0;
+  }
+
+  &__content {
+    flex: 1;
+    position: relative;
+    min-width: 0;
+  }
+
+  #map {
+    width: 100%;
+    height: 100%;
+    min-height: 500px;
+    background: #e8e8e8;
+  }
+}
+
+// 图层控制面板
+.layer-control {
+  margin-bottom: 16px;
+  
+  &__title {
+    font-size: 14px;
+    font-weight: 600;
+    color: $text-primary;
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid $border-light;
+  }
+
+  &__item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 0;
+    
+    &:not(:last-child) {
+      border-bottom: 1px solid $border-light;
+    }
+
+    .label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: $text-secondary;
+    }
+
+    .color-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 2px;
+    }
+  }
+}
+
+// 风电场卡片
+.farm-card {
+  background: $bg-container;
+  border-radius: 6px;
+  padding: 12px;
+  margin-bottom: 8px;
+  cursor: pointer;
+  transition: all 0.2s;
+  border-left: 3px solid;
+
+  &.farm-1 { border-left-color: $farm-color-1; }
+  &.farm-2 { border-left-color: $farm-color-2; }
+  &.farm-3 { border-left-color: $farm-color-3; }
+
+  &:hover {
+    background: $bg-base;
+    box-shadow: $shadow-sm;
+  }
+
+  &__title {
+    font-size: 14px;
+    font-weight: 500;
+    color: $text-primary;
+    margin-bottom: 8px;
+  }
+
+  &__stats {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 4px 12px;
+    font-size: 12px;
+    color: $text-secondary;
+
+    strong {
+      color: $text-primary;
+    }
+  }
+}
+
+// 接入站项
+.substation-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  background: #fff1f0;
+  border-radius: 4px;
+  margin-bottom: 4px;
+  cursor: pointer;
+  font-size: 12px;
+  color: $text-secondary;
+  transition: background 0.2s;
+
+  &:hover {
+    background: #ffccc7;
+  }
+
+  .dot {
+    width: 8px;
+    height: 8px;
+    background: #ff4d4f;
+    border-radius: 50%;
+  }
+}
+
+// 图例
+.map-legend {
+  position: absolute;
+  bottom: 20px;
+  right: 20px;
+  background: $bg-base;
+  padding: 12px 14px;
+  border-radius: 6px;
+  box-shadow: $shadow-md;
+  z-index: 1000;
+  font-size: 12px;
+
+  &__title {
+    font-weight: 600;
+    margin-bottom: 8px;
+    color: $text-primary;
+  }
+
+  &__item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 4px;
+    color: $text-secondary;
+
+    .symbol {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+    }
+
+    .line {
+      width: 20px;
+      height: 2px;
+      border-top: 2px dashed;
+    }
+  }
+}
+
+// 弹窗
+.popup-content {
+  min-width: 180px;
+
+  &__title {
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 8px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid $border-light;
+  }
+
+  &__info {
+    font-size: 12px;
+    color: $text-secondary;
+    
+    div {
+      margin-bottom: 3px;
+      &:last-child { margin-bottom: 0; }
+    }
+  }
+}

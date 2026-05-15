@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>长治地区风电场选址与布局优化</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="https://unpkg.com/antd@5.12.0/dist/reset.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <style>
+    :root {
+      --primary: #52c41a;
+      --primary-light: #95de64;
+      --primary-dark: #389e0d;
+      --primary-bg: #f6ffed;
+      --text-primary: #262626;
+      --text-secondary: #595959;
+      --text-tertiary: #8c8c8c;
+      --bg-base: #ffffff;
+      --bg-layout: #f5f5f5;
+      --bg-container: #fafafa;
+      --border-color: #d9d9d9;
+      --border-light: #f0f0f0;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Microsoft YaHei', sans-serif;
+      background: var(--bg-layout);
+      color: var(--text-primary);
+      line-height: 1.5;
+    }
+
+    .app {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    /* 头部 */
+    .header {
+      background: var(--bg-base);
+      padding: 16px 24px;
+      border-bottom: 1px solid var(--border-light);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+    }
+
+    .header__logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .header__logo .icon {
+      font-size: 28px;
+      color: var(--primary);
+    }
+
+    .header__logo h1 {
+      font-size: 20px;
+      font-weight: 600;
+      margin: 0;
+    }
+
+    .header__info {
+      color: var(--text-tertiary);
+      font-size: 13px;
+    }
+
+    /* 主内容 */
+    .main {
+      display: flex;
+      flex: 1;
+      overflow: hidden;
+      height: calc(100vh - 65px);
+    }
+
+    /* 侧边栏 */
+    .sidebar {
+      width: 360px;
+      background: var(--bg-base);
+      border-right: 1px solid var(--border-light);
+      overflow-y: auto;
+      padding: 16px;
+    }
+
+    /* 统计卡片 */
+    .stats-card {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+      border-radius: 12px;
+      padding: 20px;
+      color: white;
+      margin-bottom: 16px;
+    }
+
+    .stats-card__title {
+      font-size: 14px;
+      opacity: 0.9;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .stats-card__grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+
+    .stats-card__item {
+      text-align: center;
+    }
+
+    .stats-card__item .value {
+      font-size: 26px;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    .stats-card__item .label {
+      font-size: 12px;
+      opacity: 0.85;
+      margin-top: 4px;
+    }
+
+    /* 面板 */
+    .panel {
+      margin-bottom: 16px;
+    }
+
+    .panel__header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    .panel__header .icon {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      color: white;
+    }
+
+    .panel__header .icon.green { background: var(--primary); }
+    .panel__header .icon.red { background: #ff4d4f; }
+
+    .panel__header h3 {
+      font-size: 15px;
+      font-weight: 600;
+      margin: 0;
+    }
+
+    /* 风电场卡片 */
+    .farm-card {
+      background: var(--bg-container);
+      border-radius: 8px;
+      padding: 14px;
+      margin-bottom: 8px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      border: 1px solid transparent;
+      border-left: 4px solid;
+    }
+
+    .farm-card.farm-1 { border-left-color: #52c41a; }
+    .farm-card.farm-2 { border-left-color: #13c2c2; }
+    .farm-card.farm-3 { border-left-color: #1890ff; }
+
+    .farm-card:hover {
+      background: var(--bg-base);
+      border-color: var(--border-color);
+      border-left-width: 4px;
+      transform: translateX(4px);
+    }
+
+    .farm-card__title {
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .farm-card__stats {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 4px 12px;
+      font-size: 12px;
+    }
+
+    .farm-card__stat {
+      color: var(--text-secondary);
+    }
+
+    .farm-card__stat strong {
+      color: var(--text-primary);
+      font-weight: 500;
+    }
+
+    /* 接入站 */
+    .substation-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      background: #fff1f0;
+      border-radius: 6px;
+      margin-bottom: 6px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .substation-item:hover {
+      background: #ffccc7;
+    }
+
+    .substation-item .marker {
+      width: 10px;
+      height: 10px;
+      background: #ff4d4f;
+      border-radius: 50%;
+    }
+
+    /* 地图 */
+    .map-container {
+      flex: 1;
+      position: relative;
+    }
+
+    #map {
+      width: 100%;
+      height: 100%;
+    }
+
+    /* 图例 */
+    .legend {
+      position: absolute;
+      bottom: 24px;
+      right: 24px;
+      background: var(--bg-base);
+      padding: 14px 16px;
+      border-radius: 10px;
+      box-shadow: 0 3px 6px -4px rgba(0, 0, 0, 0.06), 0 6px 16px rgba(0, 0, 0, 0.04);
+      z-index: 1000;
+    }
+
+    .legend__title {
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+
+    .legend__item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+
+    .legend__item:last-child {
+      margin-bottom: 0;
+    }
+
+    .legend__item .symbol {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+    }
+
+    /* 弹窗 */
+    .popup-content {
+      min-width: 200px;
+    }
+
+    .popup-content__title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    .popup-content__info {
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .popup-content__info div {
+      margin-bottom: 5px;
+    }
+
+    .popup-content__info div:last-child {
+      margin-bottom: 0;
+    }
+
+    .leaflet-popup-content-wrapper {
+      border-radius: 10px;
+    }
+
+    .leaflet-popup-content {
+      margin: 14px 16px;
+    }
+
+    /* 滚动条 */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: var(--bg-container);
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: #d9d9d9;
+      border-radius: 3px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: #bfbfbf;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- 头部 -->
+    <header class="header">
+      <div class="header__logo">
+        <span class="icon">⚡</span>
+        <h1>长治地区风电场选址与布局优化</h1>
+      </div>
+      <div class="header__info">
+        基于改进NSGA-II和GA-PSO算法
+      </div>
+    </header>
+
+    <!-- 主内容 -->
+    <main class="main">
+      <!-- 侧边栏 -->
+      <aside class="sidebar">
+        <!-- 统计卡片 -->
+        <div class="stats-card">
+          <div class="stats-card__title">📊 总体统计</div>
+          <div class="stats-card__grid">
+            <div class="stats-card__item">
+              <div class="value" id="total-capacity">--</div>
+              <div class="label">装机容量 (MW)</div>
+            </div>
+            <div class="stats-card__item">
+              <div class="value" id="total-aep">--</div>
+              <div class="label">年发电量 (GWh)</div>
+            </div>
+            <div class="stats-card__item">
+              <div class="value">24</div>
+              <div class="label">风机数量</div>
+            </div>
+            <div class="stats-card__item">
+              <div class="value" id="avg-lcoe">--</div>
+              <div class="label">度电成本 (元)</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 风电场 -->
+        <div class="panel">
+          <div class="panel__header">
+            <span class="icon green">🎯</span>
+            <h3>风电场</h3>
+          </div>
+          <div id="farms-list"></div>
+        </div>
+
+        <!-- 接入站 -->
+        <div class="panel">
+          <div class="panel__header">
+            <span class="icon red">📍</span>
+            <h3>接入站</h3>
+          </div>
+          <div id="substations-list"></div>
+        </div>
+      </aside>
+
+      <!-- 地图 -->
+      <div class="map-container">
+        <div id="map"></div>
+        <div class="legend">
+          <div class="legend__title">图例</div>
+          <div class="legend__item"><span class="symbol" style="background:#52c41a"></span>风电场 1</div>
+          <div class="legend__item"><span class="symbol" style="background:#13c2c2"></span>风电场 2</div>
+          <div class="legend__item"><span class="symbol" style="background:#1890ff"></span>风电场 3</div>
+          <div class="legend__item"><span class="symbol" style="background:#ff4d4f"></span>接入站</div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    // 数据
+    const farms = [
+      { id: 1, center_lat: 36.55523, center_lon: 113.27246, min_lat: 36.53726, max_lat: 36.57319, min_lon: 113.25010, max_lon: 113.29483, avg_wind_speed: 7.33, nearest_substation: '潞城', distance_to_substation: 13.19, total_score: 6.60, capacity_mw: 14.4, annual_energy_gwh: 0.143, lcoe: 0.2401 },
+      { id: 2, center_lat: 36.74143, center_lon: 113.31217, min_lat: 36.72347, max_lat: 36.75940, min_lon: 113.28975, max_lon: 113.33459, avg_wind_speed: 8.14, nearest_substation: '潞城', distance_to_substation: 33.87, total_score: 6.40, capacity_mw: 19.7, annual_energy_gwh: 0.165, lcoe: 0.2566 },
+      { id: 3, center_lat: 36.83748, center_lon: 113.37022, min_lat: 36.81951, max_lat: 36.85544, min_lon: 113.34777, max_lon: 113.39267, avg_wind_speed: 8.16, nearest_substation: '潞城', distance_to_substation: 45.61, total_score: 6.40, capacity_mw: 19.9, annual_energy_gwh: 0.166, lcoe: 0.2835 }
+    ];
+
+    const turbines = {
+      1: [
+        { id: 1, latitude: 36.54621, longitude: 113.27102, effective_wind_speed: 7.33, power_output: 1799 },
+        { id: 2, latitude: 36.56819, longitude: 113.25839, effective_wind_speed: 7.33, power_output: 1799 },
+        { id: 3, latitude: 36.55417, longitude: 113.25264, effective_wind_speed: 7.33, power_output: 1799 },
+        { id: 4, latitude: 36.56011, longitude: 113.29055, effective_wind_speed: 7.33, power_output: 1799 },
+        { id: 5, latitude: 36.56090, longitude: 113.26601, effective_wind_speed: 7.33, power_output: 1799 },
+        { id: 6, latitude: 36.56242, longitude: 113.27739, effective_wind_speed: 7.33, power_output: 1799 },
+        { id: 7, latitude: 36.54952, longitude: 113.28476, effective_wind_speed: 7.33, power_output: 1799 },
+        { id: 8, latitude: 36.56953, longitude: 113.29455, effective_wind_speed: 7.33, power_output: 1799 }
+      ],
+      2: [
+        { id: 1, latitude: 36.73415, longitude: 113.30359, effective_wind_speed: 8.14, power_output: 2465 },
+        { id: 2, latitude: 36.75574, longitude: 113.32847, effective_wind_speed: 8.14, power_output: 2465 },
+        { id: 3, latitude: 36.74463, longitude: 113.29890, effective_wind_speed: 8.14, power_output: 2465 },
+        { id: 4, latitude: 36.74672, longitude: 113.33442, effective_wind_speed: 8.14, power_output: 2465 },
+        { id: 5, latitude: 36.72915, longitude: 113.32132, effective_wind_speed: 8.14, power_output: 2465 },
+        { id: 6, latitude: 36.74754, longitude: 113.31822, effective_wind_speed: 8.14, power_output: 2465 },
+        { id: 7, latitude: 36.72599, longitude: 113.29462, effective_wind_speed: 8.14, power_output: 2465 },
+        { id: 8, latitude: 36.73598, longitude: 113.29116, effective_wind_speed: 8.14, power_output: 2465 }
+      ],
+      3: [
+        { id: 1, latitude: 36.84385, longitude: 113.35833, effective_wind_speed: 8.16, power_output: 2482 },
+        { id: 2, latitude: 36.83630, longitude: 113.39124, effective_wind_speed: 8.16, power_output: 2482 },
+        { id: 3, latitude: 36.83876, longitude: 113.34834, effective_wind_speed: 8.16, power_output: 2482 },
+        { id: 4, latitude: 36.82643, longitude: 113.37799, effective_wind_speed: 8.16, power_output: 2482 },
+        { id: 5, latitude: 36.83811, longitude: 113.37080, effective_wind_speed: 8.16, power_output: 2482 },
+        { id: 6, latitude: 36.82410, longitude: 113.35523, effective_wind_speed: 8.16, power_output: 2482 },
+        { id: 7, latitude: 36.84555, longitude: 113.38903, effective_wind_speed: 8.16, power_output: 2482 },
+        { id: 8, latitude: 36.85339, longitude: 113.36600, effective_wind_speed: 8.16, power_output: 2482 }
+      ]
+    };
+
+    const substations = [
+      { name: '兴盛', latitude: 36.58406, longitude: 112.20197 },
+      { name: '沁州', latitude: 36.75887, longitude: 112.70548 },
+      { name: '侯堡', latitude: 36.43694, longitude: 112.97835 },
+      { name: '东鸣', latitude: 36.26130, longitude: 112.89804 },
+      { name: '长治西', latitude: 36.25609, longitude: 113.07151 },
+      { name: '潞城', latitude: 36.44854, longitude: 113.20881 },
+      { name: '大堡头', latitude: 36.05872, longitude: 112.93697 }
+    ];
+
+    const farmColors = { 1: '#52c41a', 2: '#13c2c2', 3: '#1890ff' };
+
+    // 初始化地图
+    const map = L.map('map').setView([36.7, 113.0], 10);
+    
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '© OpenStreetMap'
+    }).addTo(map);
+
+    // 绘制风电场
+    farms.forEach(farm => {
+      const color = farmColors[farm.id];
+      
+      // 边界
+      L.rectangle([[farm.min_lat, farm.min_lon], [farm.max_lat, farm.max_lon]], {
+        color: color, weight: 2, fillColor: color, fillOpacity: 0.15
+      }).addTo(map).bindPopup(`
+        <div class="popup-content">
+          <div class="popup-content__title">风电场 ${farm.id}</div>
+          <div class="popup-content__info">
+            <div>📍 中心: (${farm.center_lat.toFixed(5)}°N, ${farm.center_lon.toFixed(5)}°E)</div>
+            <div>💨 平均风速: ${farm.avg_wind_speed.toFixed(2)} m/s</div>
+            <div>⚡ 装机容量: ${farm.capacity_mw} MW</div>
+            <div>🔌 接入站: ${farm.nearest_substation} (${farm.distance_to_substation.toFixed(1)}km)</div>
+          </div>
+        </div>
+      `);
+
+      // 风机
+      (turbines[farm.id] || []).forEach(t => {
+        L.circleMarker([t.latitude, t.longitude], {
+          radius: 7, color: '#fff', weight: 2, fillColor: color, fillOpacity: 0.9
+        }).addTo(map).bindPopup(`
+          <div class="popup-content">
+            <div class="popup-content__title">风机 #${t.id} (风电场${farm.id})</div>
+            <div class="popup-content__info">
+              <div>📍 (${t.latitude.toFixed(5)}°N, ${t.longitude.toFixed(5)}°E)</div>
+              <div>💨 有效风速: ${t.effective_wind_speed.toFixed(2)} m/s</div>
+              <div>⚡ 功率: ${t.power_output} kW</div>
+            </div>
+          </div>
+        `);
+      });
+
+      // 连线到接入站
+      const nearestSub = substations.find(s => s.name === farm.nearest_substation);
+      if (nearestSub) {
+        L.polyline([[farm.center_lat, farm.center_lon], [nearestSub.latitude, nearestSub.longitude]], {
+          color: color, weight: 1.5, dashArray: '6, 8', opacity: 0.5
+        }).addTo(map);
+      }
+    });
+
+    // 绘制接入站
+    substations.forEach(s => {
+      const icon = L.divIcon({
+        className: '',
+        html: `<div style="width:18px;height:18px;background:#ff4d4f;border:2px solid #fff;border-radius:50%;box-shadow:0 2px 4px rgba(0,0,0,0.3)"></div>`,
+        iconSize: [18, 18], iconAnchor: [9, 9]
+      });
+      L.marker([s.latitude, s.longitude], { icon }).addTo(map).bindPopup(`
+        <div class="popup-content">
+          <div class="popup-content__title">🔌 ${s.name}接入站</div>
+          <div class="popup-content__info">
+            <div>📍 (${s.latitude.toFixed(5)}°N, ${s.longitude.toFixed(5)}°E)</div>
+          </div>
+        </div>
+      `);
+    });
+
+    // 适应边界
+    const allPoints = [...farms.map(f => [f.center_lat, f.center_lon]), ...substations.map(s => [s.latitude, s.longitude])];
+    map.fitBounds(allPoints, { padding: [30, 30] });
+
+    // 填充侧边栏
+    const farmsList = document.getElementById('farms-list');
+    let totalCapacity = 0, totalAep = 0, totalLcoe = 0;
+
+    farms.forEach(farm => {
+      totalCapacity += farm.capacity_mw;
+      totalAep += farm.annual_energy_gwh;
+      totalLcoe += farm.lcoe;
+
+      farmsList.innerHTML += `
+        <div class="farm-card farm-${farm.id}" onclick="focusFarm(${farm.id})">
+          <div class="farm-card__title">⚡ 风电场 ${farm.id}</div>
+          <div class="farm-card__stats">
+            <div class="farm-card__stat">风速: <strong>${farm.avg_wind_speed.toFixed(2)} m/s</strong></div>
+            <div class="farm-card__stat">容量: <strong>${farm.capacity_mw} MW</strong></div>
+            <div class="farm-card__stat">接入站: <strong>${farm.nearest_substation}</strong></div>
+            <div class="farm-card__stat">距离: <strong>${farm.distance_to_substation.toFixed(1)} km</strong></div>
+          </div>
+        </div>
+      `;
+    });
+
+    document.getElementById('total-capacity').textContent = totalCapacity.toFixed(1);
+    document.getElementById('total-aep').textContent = totalAep.toFixed(3);
+    document.getElementById('avg-lcoe').textContent = (totalLcoe / farms.length).toFixed(4);
+
+    const substationsList = document.getElementById('substations-list');
+    substations.forEach((s, i) => {
+      substationsList.innerHTML += `
+        <div class="substation-item" onclick="focusSubstation(${i})">
+          <span class="marker"></span>
+          ${s.name} (${s.latitude.toFixed(2)}°N, ${s.longitude.toFixed(2)}°E)
+        </div>
+      `;
+    });
+
+    function focusFarm(id) {
+      const farm = farms.find(f => f.id === id);
+      if (farm) map.fitBounds([[farm.min_lat, farm.min_lon], [farm.max_lat, farm.max_lon]], { padding: [50, 50] });
+    }
+
+    function focusSubstation(index) {
+      const s = substations[index];
+      if (s) map.setView([s.latitude, s.longitude], 12);
+    }
+  </script>
+</body>
+</html>

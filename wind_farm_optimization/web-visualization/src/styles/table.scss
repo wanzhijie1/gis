@@ -1,0 +1,58 @@
+@import './variables.scss';
+
+.table-page {
+  .section {
+    background: $bg-base;
+    border-radius: 8px;
+    padding: 20px;
+    margin-bottom: 16px;
+    box-shadow: $shadow-sm;
+
+    &__title {
+      font-size: 15px;
+      font-weight: 600;
+      color: $text-primary;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid $border-light;
+    }
+  }
+
+  .ant-table {
+    font-size: 13px;
+  }
+
+  .ant-table-thead > tr > th {
+    background: $bg-container;
+    font-weight: 600;
+  }
+
+  .ant-descriptions-item-label {
+    font-weight: 500;
+    color: $text-secondary;
+  }
+
+  .ant-statistic-content {
+    font-size: 20px;
+  }
+}
+
+// 参数分组
+.param-group {
+  margin-bottom: 20px;
+
+  &__title {
+    font-size: 14px;
+    font-weight: 600;
+    color: $primary;
+    margin-bottom: 12px;
+    padding-left: 8px;
+    border-left: 3px solid $primary;
+  }
+
+  .ant-descriptions {
+    .ant-descriptions-item-label {
+      width: 140px;
+    }
+  }
+}

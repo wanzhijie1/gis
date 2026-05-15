@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Image & Redline Overlay</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            font-family: sans-serif;
+            background-color: #f0f0f0;
+            overflow: hidden; /* Prevent scrolling when dragging */
+        }
+
+        .container {
+            position: relative;
+            width: 100vw;
+            height: 90vh;
+            border: 2px dashed #ccc;
+            background-color: white;
+            overflow: hidden;
+        }
+
+        .draggable {
+            position: absolute;
+            cursor: grab;
+            user-select: none; /* Prevent selection while dragging */
+            touch-action: none;
+            max-width: 800px; /* Limit max size initially */
+        }
+
+        .draggable:active {
+            cursor: grabbing;
+        }
+
+        #base-image {
+            z-index: 1;
+            top: 50px;
+            left: 50px;
+        }
+
+        #redline-image {
+            z-index: 2;
+            opacity: 0.5; /* Semi-transparent */
+            top: 100px;
+            left: 100px;
+            filter: drop-shadow(0 0 5px rgba(255,0,0,0.5)); /* Highlight it slightly */
+        }
+
+        #drawing-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 100; /* Above images */
+            pointer-events: none; /* Pass through clicks by default */
+        }
+
+        /* Draw Mode Styles */
+        body.draw-mode #drawing-canvas {
+            pointer-events: auto; /* Capture clicks */
+            cursor: crosshair;
+            z-index: 9999; /* Ensure top */
+        }
+
+        body.draw-mode .draggable {
+            pointer-events: none; /* Disable dragging interactions */
+        }
+
+        .controls {
+            margin-bottom: 10px;
+            padding: 10px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        label {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 14px;
+        }
+
+        .divider {
+            width: 1px;
+            height: 20px;
+            background-color: #ccc;
+            margin: 0 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="controls">
+        <a href="editor.html" style="background: #28a745; color: white; text-decoration: none; padding: 5px 10px; border-radius: 4px; font-weight: bold;">
+            🗺️ Go to GeoJSON Editor (Cut Map)
+        </a>
+        <div class="divider"></div>
+        <label>
+            Redline Opacity:
+            <input type="range" id="opacitySlider" min="0" max="1" step="0.1" value="0.5">
+        </label>
+        <label>
+            Scale:
+            <input type="range" id="scaleSlider" min="0.1" max="3" step="0.05" value="1">
+        </label>
+        
+        <div class="divider"></div>
+
+        <label style="font-weight: bold; color: #007bff;">
+            <input type="checkbox" id="drawModeToggle"> 🖊️ Draw Mode
+        </label>
+        <label>
+            Color:
+            <input type="color" id="penColor" value="#ff0000">
+        </label>
+        <label>
+            Size:
+            <input type="range" id="penSize" min="1" max="20" value="3">
+        </label>
+        <button id="clearCanvas">Clear Drawing</button>
+
+        <div class="divider"></div>
+        <div style="font-size: 12px; color: #666;">
+            Drag images when Draw Mode is OFF.
+        </div>
+    </div>
+
+    <div class="container" id="canvas-container">
+        <canvas id="drawing-canvas"></canvas>
+        <img src="image.png" id="base-image" class="draggable" alt="Base Image">
+        <img src="redline.png" id="redline-image" class="draggable" alt="Redline Overlay">
+    </div>
+
+    <script>
+        // --- Configuration ---
+        const opacitySlider = document.getElementById('opacitySlider');
+        const scaleSlider = document.getElementById('scaleSlider');
+        const redline = document.getElementById('redline-image');
+        
+        const drawModeToggle = document.getElementById('drawModeToggle');
+        const penColor = document.getElementById('penColor');
+        const penSize = document.getElementById('penSize');
+        const clearBtn = document.getElementById('clearCanvas');
+        const canvas = document.getElementById('drawing-canvas');
+        const container = document.getElementById('canvas-container');
+        const ctx = canvas.getContext('2d');
+
+        // --- Image Controls ---
+        opacitySlider.addEventListener('input', (e) => {
+            redline.style.opacity = e.target.value;
+        });
+
+        scaleSlider.addEventListener('input', (e) => {
+            redline.style.transform = `scale(${e.target.value})`;
+        });
+
+        // --- Canvas Setup ---
+        function resizeCanvas() {
+            // Set canvas resolution to match display size
+            canvas.width = container.clientWidth;
+            canvas.height = container.clientHeight;
+        }
+        
+        // Initial resize
+        window.addEventListener('load', resizeCanvas);
+        // Note: resizing window clears canvas. For a simple demo this is acceptable.
+        // To preserve, we'd need to save/restore data.
+        let resizeTimeout;
+        window.addEventListener('resize', () => {
+             clearTimeout(resizeTimeout);
+             resizeTimeout = setTimeout(resizeCanvas, 100);
+        });
+
+        // --- Drawing Logic ---
+        let isDrawing = false;
+        let lastX = 0;
+        let lastY = 0;
+
+        function getPos(e) {
+            const rect = canvas.getBoundingClientRect();
+            const clientX = e.type.includes('touch') ? e.touches[0].clientX : e.clientX;
+            const clientY = e.type.includes('touch') ? e.touches[0].clientY : e.clientY;
+            return {
+                x: clientX - rect.left,
+                y: clientY - rect.top
+            };
+        }
+
+        function startDrawing(e) {
+            if (!drawModeToggle.checked) return;
+            e.preventDefault();
+            isDrawing = true;
+            const pos = getPos(e);
+            lastX = pos.x;
+            lastY = pos.y;
+        }
+
+        function draw(e) {
+            if (!isDrawing || !drawModeToggle.checked) return;
+            e.preventDefault();
+            
+            const pos = getPos(e);
+            
+            ctx.beginPath();
+            ctx.moveTo(lastX, lastY);
+            ctx.lineTo(pos.x, pos.y);
+            ctx.strokeStyle = penColor.value;
+            ctx.lineWidth = penSize.value;
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            ctx.stroke();
+            
+            lastX = pos.x;
+            lastY = pos.y;
+        }
+
+        function stopDrawing() {
+            isDrawing = false;
+        }
+
+        // Mouse Events
+        canvas.addEventListener('mousedown', startDrawing);
+        canvas.addEventListener('mousemove', draw);
+        canvas.addEventListener('mouseup', stopDrawing);
+        canvas.addEventListener('mouseout', stopDrawing);
+
+        // Touch Events
+        canvas.addEventListener('touchstart', startDrawing, { passive: false });
+        canvas.addEventListener('touchmove', draw, { passive: false });
+        canvas.addEventListener('touchend', stopDrawing);
+
+        // Controls
+        drawModeToggle.addEventListener('change', (e) => {
+            if (e.target.checked) {
+                document.body.classList.add('draw-mode');
+            } else {
+                document.body.classList.remove('draw-mode');
+            }
+        });
+
+        clearBtn.addEventListener('click', () => {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+        });
+
+        // --- Drag Functionality (for images) ---
+        function makeDraggable(element) {
+            let isDragging = false;
+            let startX, startY, initialLeft, initialTop;
+
+            element.addEventListener('mousedown', startDrag);
+            element.addEventListener('touchstart', startDrag, { passive: false });
+
+            function startDrag(e) {
+                // Don't drag if Draw Mode is on
+                if (drawModeToggle.checked) return;
+                
+                e.preventDefault(); 
+                isDragging = true;
+                
+                const clientX = e.type === 'touchstart' ? e.touches[0].clientX : e.clientX;
+                const clientY = e.type === 'touchstart' ? e.touches[0].clientY : e.clientY;
+
+                startX = clientX;
+                startY = clientY;
+
+                const rect = element.getBoundingClientRect();
+                initialLeft = element.offsetLeft;
+                initialTop = element.offsetTop;
+
+                // Bring to front (but keep under canvas if drawing mode - managed by z-index)
+                // We use a high base z-index but lower than drawing-canvas (9999)
+                element.style.zIndex = parseInt(element.style.zIndex || 1) + 1;
+
+                document.addEventListener('mousemove', onDrag);
+                document.addEventListener('mouseup', stopDrag);
+                document.addEventListener('touchmove', onDrag, { passive: false });
+                document.addEventListener('touchend', stopDrag);
+            }
+
+            function onDrag(e) {
+                if (!isDragging) return;
+                e.preventDefault();
+
+                const clientX = e.type === 'touchmove' ? e.touches[0].clientX : e.clientX;
+                const clientY = e.type === 'touchmove' ? e.touches[0].clientY : e.clientY;
+
+                const dx = clientX - startX;
+                const dy = clientY - startY;
+
+                element.style.left = `${initialLeft + dx}px`;
+                element.style.top = `${initialTop + dy}px`;
+            }
+
+            function stopDrag() {
+                isDragging = false;
+                document.removeEventListener('mousemove', onDrag);
+                document.removeEventListener('mouseup', stopDrag);
+                document.removeEventListener('touchmove', onDrag);
+                document.removeEventListener('touchend', stopDrag);
+            }
+        }
+
+        makeDraggable(document.getElementById('base-image'));
+        makeDraggable(document.getElementById('redline-image'));
+    </script>
+</body>
+</html>

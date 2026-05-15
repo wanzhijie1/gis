@@ -1,0 +1,89 @@
+@import './variables.scss';
+
+.layout {
+  min-height: 100vh;
+  
+  .ant-layout-header {
+    background: $bg-base;
+    padding: 0 24px;
+    height: 56px;
+    line-height: 56px;
+    border-bottom: 1px solid $border-light;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .header-title {
+    font-size: 18px;
+    font-weight: 600;
+    color: $text-primary;
+  }
+
+  .ant-layout-sider {
+    background: $bg-base;
+    border-right: 1px solid $border-light;
+  }
+
+  .ant-menu {
+    border-right: none;
+  }
+
+  .ant-layout-content {
+    background: $bg-layout;
+    min-height: calc(100vh - 56px);
+  }
+}
+
+// 页面通用样式
+.page {
+  padding: 20px;
+  height: calc(100vh - 56px);
+  overflow: auto;
+
+  &-header {
+    margin-bottom: 16px;
+
+    h2 {
+      font-size: 20px;
+      font-weight: 600;
+      color: $text-primary;
+      margin: 0 0 4px 0;
+    }
+
+    p {
+      color: $text-tertiary;
+      font-size: 13px;
+      margin: 0;
+    }
+  }
+}
+
+// 统计卡片
+.stat-card {
+  background: $bg-base;
+  border-radius: 8px;
+  padding: 16px 20px;
+  box-shadow: $shadow-sm;
+
+  &.highlight {
+    background: linear-gradient(135deg, $primary 0%, $primary-dark 100%);
+    color: white;
+
+    .stat-card__label {
+      color: rgba(255,255,255,0.85);
+    }
+  }
+
+  &__value {
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  &__label {
+    font-size: 13px;
+    color: $text-tertiary;
+    margin-top: 4px;
+  }
+}

@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GeoJSON Editor</title>
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <!-- Leaflet Draw CSS -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.draw/1.0.4/leaflet.draw.css" />
+    
+    <style>
+        body { margin: 0; padding: 0; font-family: sans-serif; }
+        #map { height: 90vh; width: 100vw; }
+        .controls {
+            height: 10vh;
+            background: #f8f9fa;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+            padding: 0 20px;
+            box-sizing: border-box;
+            border-top: 1px solid #ddd;
+        }
+        button {
+            padding: 10px 20px;
+            font-size: 16px;
+            cursor: pointer;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 4px;
+        }
+        button:hover { background-color: #0056b3; }
+        button.danger { background-color: #dc3545; }
+        button.danger:hover { background-color: #bd2130; }
+        
+        .info-panel {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            z-index: 1000;
+            background: white;
+            padding: 10px;
+            border-radius: 4px;
+            box-shadow: 0 0 5px rgba(0,0,0,0.2);
+            max-width: 300px;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="map"></div>
+    
+    <div class="info-panel">
+        <h3>How to use:</h3>
+        <ol>
+            <li>Use the <b>Polygon</b> tool (pentagon icon) on the left to draw areas you want to <b>REMOVE</b>.</li>
+            <li>Click <b>"Apply Cuts"</b> to subtract the drawn shapes from the main map.</li>
+            <li>Click <b>"Download New GeoJSON"</b> to save the result.</li>
+        </ol>
+    </div>
+
+    <div class="controls">
+        <button id="applyBtn" class="danger">✂️ Apply Cuts (Remove Drawn Areas)</button>
+        <button id="downloadBtn">💾 Download New GeoJSON</button>
+    </div>
+
+    <!-- Libraries -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.draw/1.0.4/leaflet.draw.js"></script>
+    <script src="https://unpkg.com/@turf/turf@6/turf.min.js"></script>
+
+    <script>
+        // Initialize Map
+        const map = L.map('map').setView([36.5, 113.0], 9);
+
+        // Add Base Layer (OpenStreetMap)
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '© OpenStreetMap contributors'
+        }).addTo(map);
+
+        // FeatureGroup to store editable layers (the cuts)
+        const drawnItems = new L.FeatureGroup();
+        map.addLayer(drawnItems);
+
+        // FeatureGroup for the main GeoJSON
+        let geoJsonLayer = L.geoJSON(null, {
+            style: {
+                color: "black",
+                weight: 2,
+                fillColor: "#3388ff",
+                fillOpacity: 0.2
+            }
+        }).addTo(map);
+
+        let currentGeoJSON = null;
+
+        // Initialize Draw Control
+        const drawControl = new L.Control.Draw({
+            draw: {
+                polygon: {
+                    allowIntersection: false,
+                    showArea: true
+                },
+                polyline: false,
+                circle: false,
+                rectangle: true,
+                marker: false,
+                circlemarker: false
+            },
+            edit: {
+                featureGroup: drawnItems,
+                remove: true
+            }
+        });
+        map.addControl(drawControl);
+
+        // Handle created shapes
+        map.on(L.Draw.Event.CREATED, function (e) {
+            const layer = e.layer;
+            // Style cut areas as red
+            layer.setStyle({
+                color: 'red',
+                fillColor: '#f03',
+                fillOpacity: 0.5
+            });
+            drawnItems.addLayer(layer);
+        });
+
+        // Load map.geojson
+        fetch('map.geojson')
+            .then(response => response.json())
+            .then(data => {
+                currentGeoJSON = data;
+                geoJsonLayer.addData(data);
+                map.fitBounds(geoJsonLayer.getBounds());
+                console.log("GeoJSON Loaded");
+            })
+            .catch(err => console.error("Error loading GeoJSON:", err));
+
+        // Function: Apply Cuts
+        document.getElementById('applyBtn').addEventListener('click', () => {
+            if (!currentGeoJSON) {
+                alert("GeoJSON not loaded yet!");
+                return;
+            }
+            
+            const cuts = drawnItems.toGeoJSON();
+            if (cuts.features.length === 0) {
+                alert("Please draw at least one polygon to cut/remove.");
+                return;
+            }
+
+            try {
+                let mainPoly = currentGeoJSON.features[0]; // Assuming single feature for now
+                
+                // If main feature is a FeatureCollection, we might need to handle it differently
+                // But map.geojson usually has one main boundary. Let's assume standard structure.
+                
+                // Iterate through all cut polygons
+                cuts.features.forEach(cutFeature => {
+                    const cutPoly = cutFeature;
+                    
+                    // Perform difference
+                    const difference = turf.difference(mainPoly, cutPoly);
+                    
+                    if (difference) {
+                        mainPoly = difference;
+                    }
+                });
+
+                // Update current GeoJSON
+                currentGeoJSON.features[0] = mainPoly;
+
+                // Redraw
+                geoJsonLayer.clearLayers();
+                geoJsonLayer.addData(currentGeoJSON);
+                
+                // Clear drawn items
+                drawnItems.clearLayers();
+                
+                alert("Cut applied successfully!");
+
+            } catch (e) {
+                console.error(e);
+                alert("Error applying cut: " + e.message);
+            }
+        });
+
+        // Function: Download
+        document.getElementById('downloadBtn').addEventListener('click', () => {
+            if (!currentGeoJSON) return;
+            
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(currentGeoJSON));
+            const downloadAnchorNode = document.createElement('a');
+            downloadAnchorNode.setAttribute("href", dataStr);
+            downloadAnchorNode.setAttribute("download", "map_modified.geojson");
+            document.body.appendChild(downloadAnchorNode);
+            downloadAnchorNode.click();
+            downloadAnchorNode.remove();
+        });
+
+    </script>
+</body>
+</html>
