@@ -1,3 +1,0 @@
-model,rated_power_kw,rotor_diameter_m,blade_radius_m,hub_height_m,swept_area_m2,cut_in_speed_ms,cut_out_speed_ms,rated_speed_ms,efficiency,design_life_year,min_spacing_m
-EN-200/5.0,5000,200,100,110,31416,3,25,10.2,0.97,20,1000
-EN-200/6.25,6250,200,100,110,31416,3,25,11.0,0.97,20,1000
