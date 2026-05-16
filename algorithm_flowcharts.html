@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Algorithm Flowcharts</title>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
+    <script>mermaid.initialize({startOnLoad:true, theme: 'default'});</script>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; padding: 40px; background-color: #f9f9f9; }
+        .chart-container { background: white; margin-bottom: 40px; border: 1px solid #e0e0e0; padding: 30px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+        h1 { text-align: center; color: #2c3e50; margin-bottom: 40px; }
+        h2 { color: #34495e; border-bottom: 2px solid #ecf0f1; padding-bottom: 10px; margin-bottom: 20px; }
+        .mermaid { text-align: center; }
+    </style>
+</head>
+<body>
+    <h1>算法流程图 (Algorithm Flowcharts)</h1>
+    
+    <div class="chart-container">
+        <h2>1. NSGA-II 选址算法流程 (Site Selection)</h2>
+        <div class="mermaid">
+graph TD
+    Start([开始 Start]) --> Init[初始化种群 Initialize Population]
+    Init --> Eval[计算目标函数 Evaluate Objectives]
+    Eval --> Sort[快速非支配排序 Fast Non-dominated Sorting]
+    Sort --> Crowd[计算拥挤度距离 Crowding Distance]
+    Crowd --> Select[锦标赛选择 Tournament Selection]
+    Select --> Cross[交叉与变异 Crossover & Mutation]
+    Cross --> Offspring[生成子代 Offspring]
+    Offspring --> Combine[合并父代与子代 Combine Population]
+    Combine --> Sort2[再次排序与筛选 Re-sort & Select Top N]
+    Sort2 --> Term{满足终止条件? Max Gen}
+    Term -- 否 No --> Select
+    Term -- 是 Yes --> Output([输出 Pareto 最优解集])
+    Output --> End([结束 End])
+        </div>
+    </div>
+
+    <div class="chart-container">
+        <h2>2. GA-PSO 布局优化算法流程 (Layout Optimization)</h2>
+        <div class="mermaid">
+graph TD
+    Start([开始 Start]) --> Init[初始化粒子群 Initialize Particles]
+    Init --> Eval[计算适应度 LCOE Evaluate Fitness]
+    Eval --> Pbest[更新个体最优 pbest]
+    Pbest --> Gbest[更新全局最优 gbest]
+    Gbest --> Term{满足终止条件 Max Iter}
+    Term -- 是 Yes --> Output([输出最优布局 Output Best Layout])
+    Output --> End([结束 End])
+    
+    Term -- 否 No --> PSO[更新速度与位置 PSO Update]
+    PSO --> Repair[边界与间距约束修复 Constraint Repair]
+    Repair --> GA[遗传操作 交叉与变异 GA Operations]
+    GA --> EvalOff[评估新种群 Evaluate New Population]
+    EvalOff --> UpdatePop[更新种群 Update Population]
+    UpdatePop --> Eval
+        </div>
+    </div>
+</body>
+</html>
