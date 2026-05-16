@@ -48,64 +48,64 @@ export const turbines = {
   "1": [
     {
       "id": 1,
-      "latitude": 36.44002458256494,
-      "longitude": 113.15584871173765,
+      "latitude": 36.41992554166484,
+      "longitude": 113.17379450659581,
       "effective_wind_speed": 5.799462356185256,
       "power_output": 891.465262395535,
       "turbine_model": "EN-200/5.0"
     },
     {
       "id": 2,
-      "latitude": 36.42437840590084,
-      "longitude": 113.15104013335458,
+      "latitude": 36.42780394458581,
+      "longitude": 113.14940557279068,
       "effective_wind_speed": 5.799462356185256,
       "power_output": 891.465262395535,
       "turbine_model": "EN-200/5.0"
     },
     {
       "id": 3,
-      "latitude": 36.43862936085367,
-      "longitude": 113.17688729960388,
+      "latitude": 36.41815072334169,
+      "longitude": 113.15527125419183,
       "effective_wind_speed": 5.799462356185256,
       "power_output": 891.465262395535,
       "turbine_model": "EN-200/5.0"
     },
     {
       "id": 4,
-      "latitude": 36.42479175256287,
-      "longitude": 113.16816773331158,
+      "latitude": 36.446100245606964,
+      "longitude": 113.16097291091332,
       "effective_wind_speed": 5.799462356185256,
       "power_output": 891.465262395535,
       "turbine_model": "EN-200/5.0"
     },
     {
       "id": 5,
-      "latitude": 36.43728148887669,
-      "longitude": 113.14408283421226,
+      "latitude": 36.43082710954252,
+      "longitude": 113.163530556085,
       "effective_wind_speed": 5.799462356185256,
       "power_output": 891.465262395535,
       "turbine_model": "EN-200/5.0"
     },
     {
       "id": 6,
-      "latitude": 36.422699905416174,
-      "longitude": 113.18072265850533,
+      "latitude": 36.43817031790871,
+      "longitude": 113.14622551132364,
       "effective_wind_speed": 5.799462356185256,
       "power_output": 891.465262395535,
       "turbine_model": "EN-200/5.0"
     },
     {
       "id": 7,
-      "latitude": 36.447507223957274,
-      "longitude": 113.1722360912954,
+      "latitude": 36.446696126341244,
+      "longitude": 113.14172839022139,
       "effective_wind_speed": 5.799462356185256,
       "power_output": 891.465262395535,
       "turbine_model": "EN-200/5.0"
     },
     {
       "id": 8,
-      "latitude": 36.44565458649892,
-      "longitude": 113.13875508592322,
+      "latitude": 36.44131724952788,
+      "longitude": 113.17759115743452,
       "effective_wind_speed": 5.799462356185256,
       "power_output": 891.465262395535,
       "turbine_model": "EN-200/5.0"
@@ -114,64 +114,64 @@ export const turbines = {
   "2": [
     {
       "id": 1,
-      "latitude": 35.99390817677393,
-      "longitude": 112.87655430184341,
+      "latitude": 35.986174581028614,
+      "longitude": 112.86986270751255,
       "effective_wind_speed": 5.929572093238884,
       "power_output": 952.820921115817,
       "turbine_model": "EN-200/5.0"
     },
     {
       "id": 2,
-      "latitude": 36.01351631184667,
-      "longitude": 112.85902449787935,
+      "latitude": 35.98597827625654,
+      "longitude": 112.8406174052791,
       "effective_wind_speed": 5.929572093238884,
       "power_output": 952.820921115817,
       "turbine_model": "EN-200/5.0"
     },
     {
       "id": 3,
-      "latitude": 36.015500761596165,
-      "longitude": 112.84488694159886,
+      "latitude": 35.99344949154371,
+      "longitude": 112.8554797820861,
       "effective_wind_speed": 5.929572093238884,
       "power_output": 952.820921115817,
       "turbine_model": "EN-200/5.0"
     },
     {
       "id": 4,
-      "latitude": 35.99863886180449,
-      "longitude": 112.86292837244702,
+      "latitude": 35.99674254340256,
+      "longitude": 112.8769806217842,
       "effective_wind_speed": 5.929572093238884,
       "power_output": 952.820921115817,
       "turbine_model": "EN-200/5.0"
     },
     {
       "id": 5,
-      "latitude": 35.99718224390834,
-      "longitude": 112.84134796433698,
+      "latitude": 36.00705671459174,
+      "longitude": 112.86667458610931,
       "effective_wind_speed": 5.929572093238884,
       "power_output": 952.820921115817,
       "turbine_model": "EN-200/5.0"
     },
     {
       "id": 6,
-      "latitude": 36.009529802111764,
-      "longitude": 112.88346510356301,
+      "latitude": 36.00112631545816,
+      "longitude": 112.84425074419532,
       "effective_wind_speed": 5.929572093238884,
       "power_output": 952.820921115817,
       "turbine_model": "EN-200/5.0"
     },
     {
       "id": 7,
-      "latitude": 36.00529284450777,
-      "longitude": 112.87181160554005,
+      "latitude": 36.018012012725976,
+      "longitude": 112.84961443312383,
       "effective_wind_speed": 5.929572093238884,
       "power_output": 952.820921115817,
       "turbine_model": "EN-200/5.0"
     },
     {
       "id": 8,
-      "latitude": 36.01967470670925,
-      "longitude": 112.88035806755516,
+      "latitude": 36.020369838731035,
+      "longitude": 112.88446629829994,
       "effective_wind_speed": 5.929572093238884,
       "power_output": 952.820921115817,
       "turbine_model": "EN-200/5.0"
