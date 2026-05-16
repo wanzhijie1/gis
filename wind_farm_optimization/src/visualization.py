@@ -575,8 +575,10 @@ def generate_html_map(
         const map = L.map('map').setView([{center_lat}, {center_lon}], 10);
         
         // 添加底图
-        L.tileLayer('https://{{s}}.tile.openstreetmap.org/{{z}}/{{x}}/{{y}}.png', {{
-            attribution: '© OpenStreetMap contributors'
+        L.tileLayer('https://webrd0{{s}}.is.autonavi.com/appmaptile?lang=zh_cn&size=1&scale=1&style=8&x={{x}}&y={{y}}&z={{z}}', {{
+            subdomains: '1234',
+            maxZoom: 18,
+            attribution: ''
         }}).addTo(map);
         
         // 添加图例

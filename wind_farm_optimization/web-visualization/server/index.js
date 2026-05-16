@@ -136,6 +136,11 @@ app.post('/api/run-optimization-qinshui', (req, res) => {
   runOptimization(PY_SCRIPT_QINGSHUI, req, res)
 })
 
+app.use('/api/tiles', express.static(
+  join(PROJECT_ROOT, 'tiles'),
+  { maxAge: '30d', fallthrough: false }
+))
+
 app.use(express.static(join(__dirname, '../dist')))
 
 app.get('*', (req, res) => {

@@ -4,6 +4,7 @@ import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 import { substations, changzhiGeoJSON, editedGeoJSON, mapBounds, getStatistics } from '../data'
 import { useUserScenario } from '../context/UserScenarioContext'
+import { createTileLayerWithFallback } from '../tileLayers'
 import '../styles/map.scss'
 
 const FARM_PALETTE = ['#52c41a', '#13c2c2', '#1890ff', '#eb2f96', '#faad14', '#722ed1', '#13a8a8', '#f5222d']
@@ -99,11 +100,7 @@ function MapPage () {
 
       L.control.zoom({ position: 'topright' }).addTo(map)
 
-      L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
-        subdomains: 'abcd',
-        maxZoom: 19,
-        attribution: ''
-      }).addTo(map)
+      createTileLayerWithFallback(map, 'local')
 
       const changzhiLayer = L.geoJSON(changzhiGeoJSON, {
         style: {
