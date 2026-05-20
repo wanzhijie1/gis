@@ -1,0 +1,267 @@
+{
+  "farms": [
+    {
+      "id": 1,
+      "center_lat": 35.4686815068493,
+      "center_lon": 112.0660787671234,
+      "min_lat": 35.45071528334948,
+      "max_lat": 35.48664773034912,
+      "min_lon": 112.044018968987,
+      "max_lon": 112.0881385652598,
+      "avg_wind_speed": 7.030617110643332,
+      "nearest_substation": "沁河南变电站",
+      "distance_to_substation": 29.24942523117626,
+      "total_score": 6.2,
+      "turbine_model": "EN-200/5.0",
+      "turbine_cost_per_unit": 1500,
+      "capacity_mw": 12.71,
+      "annual_energy_gwh": 134.2534,
+      "wake_loss": 0.0,
+      "capacity_factor": 0.3831434059333142,
+      "lcoe": 0.30278307868685617,
+      "total_investment": 10596.81
+    },
+    {
+      "id": 2,
+      "center_lat": 35.63633620689654,
+      "center_lon": 112.1657327586208,
+      "min_lat": 35.61836998339672,
+      "max_lat": 35.654302430396356,
+      "min_lon": 112.14362677995427,
+      "max_lon": 112.18783873728734,
+      "avg_wind_speed": 7.129919276369357,
+      "nearest_substation": "沁河南变电站",
+      "distance_to_substation": 22.647555119650093,
+      "total_score": 6.2,
+      "turbine_model": "EN-200/5.0",
+      "turbine_cost_per_unit": 1500,
+      "capacity_mw": 13.25,
+      "annual_energy_gwh": 137.272,
+      "wake_loss": 0.0,
+      "capacity_factor": 0.3917580148128414,
+      "lcoe": 0.2773720974471326,
+      "total_investment": 10352.29
+    },
+    {
+      "id": 3,
+      "center_lat": 35.68948076923075,
+      "center_lon": 112.37801923076934,
+      "min_lat": 35.67151454573093,
+      "max_lat": 35.70744699273057,
+      "min_lon": 112.35589853345363,
+      "max_lon": 112.40013992808505,
+      "avg_wind_speed": 4.851171965461701,
+      "nearest_substation": "沁水中变电站",
+      "distance_to_substation": 4.034468672238688,
+      "total_score": 5.6,
+      "turbine_model": "EN-200/5.0",
+      "turbine_cost_per_unit": 1500,
+      "capacity_mw": 4.17,
+      "annual_energy_gwh": 61.9483,
+      "wake_loss": 0.0,
+      "capacity_factor": 0.17679309255105088,
+      "lcoe": 0.4974741654399793,
+      "total_investment": 2639.23
+    }
+  ],
+  "turbines": {
+    "1": [
+      {
+        "id": 1,
+        "latitude": 35.46179605052991,
+        "longitude": 112.08560469135897,
+        "effective_wind_speed": 7.030617110643332,
+        "power_output": 1588.2598728824335,
+        "turbine_model": "EN-200/5.0"
+      },
+      {
+        "id": 2,
+        "latitude": 35.484749094958836,
+        "longitude": 112.04886142806066,
+        "effective_wind_speed": 7.030617110643332,
+        "power_output": 1588.2598728824335,
+        "turbine_model": "EN-200/5.0"
+      },
+      {
+        "id": 3,
+        "latitude": 35.45748953737229,
+        "longitude": 112.05334069789491,
+        "effective_wind_speed": 7.030617110643332,
+        "power_output": 1588.2598728824335,
+        "turbine_model": "EN-200/5.0"
+      },
+      {
+        "id": 4,
+        "latitude": 35.475532300970805,
+        "longitude": 112.06661740667279,
+        "effective_wind_speed": 7.030617110643332,
+        "power_output": 1588.2598728824335,
+        "turbine_model": "EN-200/5.0"
+      },
+      {
+        "id": 5,
+        "latitude": 35.485482290885564,
+        "longitude": 112.06893649784645,
+        "effective_wind_speed": 7.030617110643332,
+        "power_output": 1588.2598728824335,
+        "turbine_model": "EN-200/5.0"
+      },
+      {
+        "id": 6,
+        "latitude": 35.46630643465213,
+        "longitude": 112.06147494378938,
+        "effective_wind_speed": 7.030617110643332,
+        "power_output": 1588.2598728824335,
+        "turbine_model": "EN-200/5.0"
+      },
+      {
+        "id": 7,
+        "latitude": 35.47288231509676,
+        "longitude": 112.0464846312092,
+        "effective_wind_speed": 7.030617110643332,
+        "power_output": 1588.2598728824335,
+        "turbine_model": "EN-200/5.0"
+      },
+      {
+        "id": 8,
+        "latitude": 35.45371979917788,
+        "longitude": 112.07892336621696,
+        "effective_wind_speed": 7.030617110643332,
+        "power_output": 1588.2598728824335,
+        "turbine_model": "EN-200/5.0"
+      }
+    ],
+    "2": [
+      {
+        "id": 1,
+        "latitude": 35.64704239298884,
+        "longitude": 112.16304424186315,
+        "effective_wind_speed": 7.129919276369357,
+        "power_output": 1656.5138141830269,
+        "turbine_model": "EN-200/5.0"
+      },
+      {
+        "id": 2,
+        "latitude": 35.65329577913313,
+        "longitude": 112.15028578481419,
+        "effective_wind_speed": 7.129919276369357,
+        "power_output": 1656.5138141830269,
+        "turbine_model": "EN-200/5.0"
+      },
+      {
+        "id": 3,
+        "latitude": 35.627602079033004,
+        "longitude": 112.16730370529659,
+        "effective_wind_speed": 7.129919276369357,
+        "power_output": 1656.5138141830269,
+        "turbine_model": "EN-200/5.0"
+      },
+      {
+        "id": 4,
+        "latitude": 35.6534365357774,
+        "longitude": 112.1712932025662,
+        "effective_wind_speed": 7.129919276369357,
+        "power_output": 1656.5138141830269,
+        "turbine_model": "EN-200/5.0"
+      },
+      {
+        "id": 5,
+        "latitude": 35.63699723790496,
+        "longitude": 112.17617482316089,
+        "effective_wind_speed": 7.129919276369357,
+        "power_output": 1656.5138141830269,
+        "turbine_model": "EN-200/5.0"
+      },
+      {
+        "id": 6,
+        "latitude": 35.62809122465564,
+        "longitude": 112.18447260260193,
+        "effective_wind_speed": 7.129919276369357,
+        "power_output": 1656.5138141830269,
+        "turbine_model": "EN-200/5.0"
+      },
+      {
+        "id": 7,
+        "latitude": 35.63282280318833,
+        "longitude": 112.14682530480175,
+        "effective_wind_speed": 7.129919276369357,
+        "power_output": 1656.5138141830269,
+        "turbine_model": "EN-200/5.0"
+      },
+      {
+        "id": 8,
+        "latitude": 35.640039951542406,
+        "longitude": 112.15365308115206,
+        "effective_wind_speed": 7.129919276369357,
+        "power_output": 1656.5138141830269,
+        "turbine_model": "EN-200/5.0"
+      }
+    ],
+    "3": [
+      {
+        "id": 1,
+        "latitude": 35.674654319287534,
+        "longitude": 112.36487671342316,
+        "effective_wind_speed": 4.851171965461701,
+        "power_output": 521.7725565065174,
+        "turbine_model": "EN-200/5.0"
+      },
+      {
+        "id": 2,
+        "latitude": 35.68255205008695,
+        "longitude": 112.35623624430126,
+        "effective_wind_speed": 4.851171965461701,
+        "power_output": 521.7725565065174,
+        "turbine_model": "EN-200/5.0"
+      },
+      {
+        "id": 3,
+        "latitude": 35.691992214599125,
+        "longitude": 112.36185451637114,
+        "effective_wind_speed": 4.851171965461701,
+        "power_output": 521.7725565065174,
+        "turbine_model": "EN-200/5.0"
+      },
+      {
+        "id": 4,
+        "latitude": 35.70119676976918,
+        "longitude": 112.38123128279615,
+        "effective_wind_speed": 4.851171965461701,
+        "power_output": 521.7725565065174,
+        "turbine_model": "EN-200/5.0"
+      },
+      {
+        "id": 5,
+        "latitude": 35.69336169401687,
+        "longitude": 112.37505170140362,
+        "effective_wind_speed": 4.851171965461701,
+        "power_output": 521.7725565065174,
+        "turbine_model": "EN-200/5.0"
+      },
+      {
+        "id": 6,
+        "latitude": 35.67576921924188,
+        "longitude": 112.38509721946652,
+        "effective_wind_speed": 4.851171965461701,
+        "power_output": 521.7725565065174,
+        "turbine_model": "EN-200/5.0"
+      },
+      {
+        "id": 7,
+        "latitude": 35.67221076274127,
+        "longitude": 112.39920368261257,
+        "effective_wind_speed": 4.851171965461701,
+        "power_output": 521.7725565065174,
+        "turbine_model": "EN-200/5.0"
+      },
+      {
+        "id": 8,
+        "latitude": 35.68412965182987,
+        "longitude": 112.37835843508878,
+        "effective_wind_speed": 4.851171965461701,
+        "power_output": 521.7725565065174,
+        "turbine_model": "EN-200/5.0"
+      }
+    ]
+  }
+}
