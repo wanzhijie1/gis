@@ -65,6 +65,8 @@ class GAPSOOptimizer:
         num_turbines: int = 8,
         farm_bounds: Tuple[float, float, float, float] = None,
         min_spacing: float = 1000.0,
+        point_validator: Optional[Callable[[float, float], bool]] = None,
+        point_repair: Optional[Callable[[float, float], Tuple[float, float]]] = None,
         population_size: int = 100,
         max_iterations: int = 500,
         crossover_rate: float = 0.85,
@@ -81,6 +83,8 @@ class GAPSOOptimizer:
             num_turbines: 风机数量
             farm_bounds: 风电场边界 (x_min, x_max, y_min, y_max) (m)
             min_spacing: 风机最小间距 (m)
+            point_validator: 单点可行性判断函数，返回 True 表示该点允许放置风机
+            point_repair: 单点修复函数，将点投影/修复到允许区域
             population_size: 种群规模
             max_iterations: 最大迭代次数
             crossover_rate: 交叉率
@@ -92,6 +96,8 @@ class GAPSOOptimizer:
         """
         self.num_turbines = num_turbines
         self.min_spacing = min_spacing
+        self.point_validator = point_validator
+        self.point_repair = point_repair
         self.population_size = population_size
         self.max_iterations = max_iterations
         self.crossover_rate = crossover_rate
@@ -148,6 +154,10 @@ class GAPSOOptimizer:
         for _ in range(max_attempts):
             x = np.random.uniform(self.x_min, self.x_max)
             y = np.random.uniform(self.y_min, self.y_max)
+            if self.point_repair is not None:
+                x, y = self.point_repair(float(x), float(y))
+            if self.point_validator is not None and not self.point_validator(float(x), float(y)):
+                continue
             
             if existing_positions is None or len(existing_positions) == 0:
                 return np.array([x, y])
@@ -164,10 +174,11 @@ class GAPSOOptimizer:
                 return np.array([x, y])
         
         # 如果无法找到有效位置，返回随机位置
-        return np.array([
-            np.random.uniform(self.x_min, self.x_max),
-            np.random.uniform(self.y_min, self.y_max)
-        ])
+        x = np.random.uniform(self.x_min, self.x_max)
+        y = np.random.uniform(self.y_min, self.y_max)
+        if self.point_repair is not None:
+            x, y = self.point_repair(float(x), float(y))
+        return np.array([x, y])
     
     def initialize_population(self) -> List[Particle]:
         """
@@ -240,6 +251,10 @@ class GAPSOOptimizer:
             return False
         if np.any(position[:, 1] < self.y_min) or np.any(position[:, 1] > self.y_max):
             return False
+        if self.point_validator is not None:
+            for i in range(len(position)):
+                if not self.point_validator(float(position[i, 0]), float(position[i, 1])):
+                    return False
         
         # 间距约束
         for i in range(len(position)):
@@ -272,6 +287,11 @@ class GAPSOOptimizer:
         # 修复边界约束
         repaired[:, 0] = np.clip(repaired[:, 0], self.x_min, self.x_max)
         repaired[:, 1] = np.clip(repaired[:, 1], self.y_min, self.y_max)
+        if self.point_repair is not None:
+            for i in range(len(repaired)):
+                rx, ry = self.point_repair(float(repaired[i, 0]), float(repaired[i, 1]))
+                repaired[i, 0] = rx
+                repaired[i, 1] = ry
         
         # 修复间距约束
         max_attempts = 100
@@ -308,6 +328,11 @@ class GAPSOOptimizer:
             # 再次裁剪到边界内
             repaired[:, 0] = np.clip(repaired[:, 0], self.x_min, self.x_max)
             repaired[:, 1] = np.clip(repaired[:, 1], self.y_min, self.y_max)
+            if self.point_repair is not None:
+                for k in range(len(repaired)):
+                    rx, ry = self.point_repair(float(repaired[k, 0]), float(repaired[k, 1]))
+                    repaired[k, 0] = rx
+                    repaired[k, 1] = ry
         
         return repaired
     

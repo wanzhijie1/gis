@@ -85,6 +85,8 @@ class SiteSelectionOptimizer:
         
         # 初始化NSGA-II优化器
         self.nsga2 = NSGA2Optimizer(
+            num_farms=num_farms,
+            min_farm_spacing_km=min_farm_spacing,
             population_size=population_size,
             max_generations=max_generations
         )
@@ -127,7 +129,7 @@ class SiteSelectionOptimizer:
     def identify_candidate_regions(
         self,
         grid_size: float = 0.05,
-        min_score_threshold: float = 5.5,
+        min_score_threshold: Optional[float] = None,
         min_points_per_cell: int = 10
     ) -> List[Dict]:
         """
@@ -137,7 +139,7 @@ class SiteSelectionOptimizer:
         
         Args:
             grid_size: 网格大小 (度)
-            min_score_threshold: 最低评分阈值
+            min_score_threshold: 最低评分阈值；为 None 时不过滤评分
             min_points_per_cell: 每个网格最少点数
         
         Returns:
@@ -148,32 +150,42 @@ class SiteSelectionOptimizer:
         
         print(f"\n识别候选区域 (网格大小: {grid_size}°)...")
         
-        # 过滤低分区域
-        high_score_data = self.scored_data[
-            self.scored_data['total_score'] >= min_score_threshold
-        ].copy()
+        # 不再使用候选区域评分阈值，默认全部评分点参与候选区域识别
+        if min_score_threshold is None:
+            candidate_data = self.scored_data.copy()
+            print(f"候选区域评分阈值: 已关闭，使用全部 {len(candidate_data)} 个评分点")
+        else:
+            candidate_data = self.scored_data[
+                self.scored_data['total_score'] >= min_score_threshold
+            ].copy()
+            print(
+                f"评分阈值筛选后点数: {len(candidate_data)} "
+                f"({len(candidate_data)/len(self.scored_data)*100:.1f}%)"
+            )
         
-        print(f"高分区域点数: {len(high_score_data)} "
-              f"({len(high_score_data)/len(self.scored_data)*100:.1f}%)")
+        if candidate_data.empty:
+            print("警告: 候选区域点集为空")
+            self.candidate_clusters = []
+            return []
         
         # 网格划分
-        lat_min, lat_max = high_score_data['latitude'].min(), high_score_data['latitude'].max()
-        lon_min, lon_max = high_score_data['longitude'].min(), high_score_data['longitude'].max()
+        lat_min, lat_max = candidate_data['latitude'].min(), candidate_data['latitude'].max()
+        lon_min, lon_max = candidate_data['longitude'].min(), candidate_data['longitude'].max()
         
         lat_bins = np.arange(lat_min, lat_max + grid_size, grid_size)
         lon_bins = np.arange(lon_min, lon_max + grid_size, grid_size)
         
-        high_score_data['lat_bin'] = pd.cut(
-            high_score_data['latitude'], bins=lat_bins, labels=False
+        candidate_data['lat_bin'] = pd.cut(
+            candidate_data['latitude'], bins=lat_bins, labels=False
         )
-        high_score_data['lon_bin'] = pd.cut(
-            high_score_data['longitude'], bins=lon_bins, labels=False
+        candidate_data['lon_bin'] = pd.cut(
+            candidate_data['longitude'], bins=lon_bins, labels=False
         )
         
         # 评估每个网格
         candidate_regions = []
         
-        for (lat_idx, lon_idx), group in high_score_data.groupby(['lat_bin', 'lon_bin']):
+        for (lat_idx, lon_idx), group in candidate_data.groupby(['lat_bin', 'lon_bin']):
             if lat_idx is None or lon_idx is None:
                 continue
             if len(group) < min_points_per_cell:
@@ -246,13 +258,16 @@ class SiteSelectionOptimizer:
         # 运行优化
         pareto_front, history = self.nsga2.optimize(verbose=verbose)
         
-        # 获取最佳解
-        best_solutions = self.nsga2.get_best_solutions(pareto_front, n=self.num_farms)
+        # 获取最佳方案；一个方案内应同时包含多个互不重叠的风电场
+        best_solutions = self.nsga2.get_best_solutions(pareto_front, n=1)
+        if not best_solutions:
+            self.selected_farms = []
+            return []
+        best_solution = best_solutions[0]
         
         # 转换为WindFarmSite对象
         selected_farms = []
-        for i, sol in enumerate(best_solutions):
-            site = sol['sites'][0]  # 每个方案选一个主要位置
+        for i, site in enumerate(best_solution['sites']):
             
             c_lat = site['latitude']
             c_lon = site['longitude']
@@ -273,10 +288,10 @@ class SiteSelectionOptimizer:
                 max_lat=max_lat,
                 min_lon=min_lon,
                 max_lon=max_lon,
-                avg_wind_speed=sol['avg_wind_speed'],
-                avg_distance=sol['avg_distance'],
+                avg_wind_speed=site['wind_speed_110m'],
+                avg_distance=site['distance_to_substation'],
                 nearest_substation=site['nearest_substation'],
-                total_score=sol['weighted_score'],
+                total_score=site.get('total_score', best_solution['weighted_score']),
                 point_count=0  # 待计算
             )
             

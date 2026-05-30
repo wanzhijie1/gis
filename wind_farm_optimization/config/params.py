@@ -247,8 +247,8 @@ class GAPSOParams:
 @dataclass
 class EconomicParams:
     """经济参数"""
-    turbine_cost_per_kw: float = 6000.0    # 风机成本 (元/kW)
-    transmission_cost_per_km_kw: float = 80.0  # 传输成本 (元/km·kW)
+    turbine_cost_per_unit: float = 13000000.0  # 风机单台建设成本 (元/台)
+    transmission_cost_per_km_kw: float = 30.0  # 传输成本 (元/km·kW)
     operation_cost_rate: float = 0.02      # 年运维成本率 (占投资的比例)
     equivalent_full_load_hours: float = 2800.0  # 等效满发小时数 (h)
     discount_rate: float = 0.08            # 折现率

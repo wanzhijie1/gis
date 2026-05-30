@@ -37,11 +37,11 @@ def _ensure_web_viz_dir(project_root: Path) -> Path:
     )
 
 
-def _estimate_investment_million_kw(
-    total_capacity_kw: float, transmission_distance_km: float
+def _estimate_investment_million(
+    num_turbines: int, total_capacity_kw: float, transmission_distance_km: float
 ) -> float:
     inv = (
-        ECONOMIC.turbine_cost_per_kw * total_capacity_kw
+        ECONOMIC.turbine_cost_per_unit * num_turbines
         + ECONOMIC.transmission_cost_per_km_kw
         * transmission_distance_km
         * total_capacity_kw
@@ -63,13 +63,12 @@ def build_payload(layout_results: List[Dict[str, Any]]) -> Dict[str, Any]:
         aep_gwh = round(result.annual_energy / 1e6, 4)
         if farm.avg_wind_speed < 10:
             model = TURBINE_5MW.model
-            cost_unit = 1500
         else:
             model = TURBINE_6MW.model
-            cost_unit = 2000
+        cost_unit = 1300
 
-        total_inv = _estimate_investment_million_kw(
-            cap_kw, farm.avg_distance
+        total_inv = _estimate_investment_million(
+            len(result.turbine_positions), cap_kw, farm.avg_distance
         )
 
         farms.append(

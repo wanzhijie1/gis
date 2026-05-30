@@ -21,6 +21,7 @@ from pathlib import Path
 sys.path.append(str(Path(__file__).parent.parent.parent))
 
 from config.params import NSGA2Params, PROJECT
+from src.utils.geo_utils import haversine_distance
 
 
 @dataclass
@@ -59,6 +60,9 @@ class NSGA2Optimizer:
     
     def __init__(
         self,
+        num_farms: Optional[int] = None,
+        min_farm_spacing_km: float = 10.0,
+        constraint_penalty: float = 100.0,
         population_size: int = 100,
         max_generations: int = 500,
         crossover_rate: float = 0.8,
@@ -71,6 +75,9 @@ class NSGA2Optimizer:
         初始化NSGA-II优化器
         
         Args:
+            num_farms: 风电场数量；未提供时使用项目默认值
+            min_farm_spacing_km: 风电场间最小中心距离 (km)
+            constraint_penalty: 约束惩罚系数，越大越不允许重叠/过近
             population_size: 种群规模
             max_generations: 最大迭代次数
             crossover_rate: 交叉率
@@ -92,7 +99,9 @@ class NSGA2Optimizer:
         
         # 数据和目标函数
         self.candidate_sites = None
-        self.num_farms = PROJECT.num_wind_farms  # 3个风电场
+        self.num_farms = num_farms if num_farms is not None else PROJECT.num_wind_farms
+        self.min_farm_spacing_km = min_farm_spacing_km
+        self.constraint_penalty = constraint_penalty
         self.objectives_history = []
     
     def set_candidate_sites(self, sites_df: pd.DataFrame):
@@ -110,7 +119,7 @@ class NSGA2Optimizer:
         初始化种群
         
         编码方式: 整数编码
-        - 染色体长度 = 风电场数量 (3)
+        - 染色体长度 = 风电场数量 (num_farms)
         - 每个基因 = 候选场址索引
         
         Returns:
@@ -160,8 +169,34 @@ class NSGA2Optimizer:
         # 目标2: 平均接入站距离
         avg_distance = selected_sites['distance_to_substation'].mean()
         f2 = avg_distance
+
+        # 约束惩罚: 风电场中心距离过近时，显著降低解的可行性
+        spacing_penalty = self._calculate_spacing_penalty(selected_sites)
+        f1 += spacing_penalty
+        f2 += spacing_penalty
         
         return np.array([f1, f2])
+
+    def _calculate_spacing_penalty(self, selected_sites: pd.DataFrame) -> float:
+        """
+        计算风电场间距约束惩罚。
+
+        若两个候选场址的中心距离小于最小允许间距，则对两个目标同时施加惩罚，
+        使重叠/过近的解在 Pareto 排序中被压制。
+        """
+        violation = 0.0
+        records = selected_sites[['latitude', 'longitude']].to_dict('records')
+        for i in range(len(records)):
+            for j in range(i + 1, len(records)):
+                dist = haversine_distance(
+                    records[i]['latitude'],
+                    records[i]['longitude'],
+                    records[j]['latitude'],
+                    records[j]['longitude'],
+                )
+                if dist < self.min_farm_spacing_km:
+                    violation += (self.min_farm_spacing_km - dist)
+        return self.constraint_penalty * violation
     
     def evaluate_population(self, population: List[Individual]):
         """评估整个种群"""
@@ -635,7 +670,8 @@ class NSGA2Optimizer:
             solutions.append({
                 'chromosome': ind.chromosome.tolist(),
                 'sites': sites[['latitude', 'longitude', 'wind_speed_110m', 
-                               'distance_to_substation', 'nearest_substation']].to_dict('records'),
+                               'distance_to_substation', 'nearest_substation',
+                               'total_score']].to_dict('records'),
                 'avg_wind_speed': avg_wind,
                 'avg_distance': avg_dist,
                 'weighted_score': score
@@ -664,6 +700,7 @@ if __name__ == "__main__":
     })
     
     optimizer = NSGA2Optimizer(
+        num_farms=PROJECT.num_wind_farms,
         population_size=50,
         max_generations=100,
         seed=42
@@ -673,7 +710,9 @@ if __name__ == "__main__":
     pareto_front, history = optimizer.optimize(verbose=True)
     
     # 获取最佳解
-    best_solutions = optimizer.get_best_solutions(pareto_front, n=3)
+    best_solutions = optimizer.get_best_solutions(
+        pareto_front, n=optimizer.num_farms
+    )
     
     print("\n最佳解:")
     for i, sol in enumerate(best_solutions):

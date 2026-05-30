@@ -10,6 +10,8 @@ import pandas as pd
 from typing import List, Tuple, Dict, Optional, Any
 from dataclasses import dataclass
 from pathlib import Path
+from shapely.geometry import Point, box
+from shapely.ops import nearest_points
 
 import sys
 sys.path.append(str(Path(__file__).parent.parent.parent))
@@ -87,7 +89,7 @@ class LayoutOptimizer:
             rated_power: 额定功率 (kW)
             rated_speed: 额定风速 (m/s)
             hub_height: 轮毂高度 (m)
-            optional_area_polygon: 保留与主流程 API 一致；机位严格限制在本场矩形内，不再用全县多边形吸附。
+            optional_area_polygon: 可选开发区域多边形；机位需同时满足本场矩形与该多边形约束。
         """
         self.num_turbines = num_turbines
         self.rotor_diameter = rotor_diameter
@@ -127,6 +129,7 @@ class LayoutOptimizer:
         self.best_layout = None
         self.result = None
         self.optional_area_polygon = optional_area_polygon
+        self.allowed_area_polygon = None
     
     def set_farm_parameters(
         self,
@@ -156,12 +159,79 @@ class LayoutOptimizer:
         self.avg_wind_speed = avg_wind_speed
         self.wind_direction = wind_direction
         self.distance_to_substation = distance_to_substation
+        self._build_allowed_area_polygon(width, height)
         
         print(f"风电场参数设置:")
         print(f"  中心位置: ({center_lat:.5f}, {center_lon:.5f})")
         print(f"  尺寸: {width/1000:.1f}km × {height/1000:.1f}km")
         print(f"  平均风速: {avg_wind_speed:.1f} m/s")
         print(f"  主导风向: {wind_direction}°")
+
+    def _build_allowed_area_polygon(self, width: float, height: float) -> None:
+        """构建风电场矩形与可选区域多边形的交集，作为机位允许区域。"""
+        min_lat, max_lat, min_lon, max_lon = get_bounding_box(
+            self.center_lat, self.center_lon, width, height
+        )
+        farm_rect = box(min_lon, min_lat, max_lon, max_lat)
+        if self.optional_area_polygon is None:
+            self.allowed_area_polygon = farm_rect
+            return
+
+        allowed = farm_rect.intersection(self.optional_area_polygon)
+        if allowed.is_empty:
+            raise ValueError("当前风电场矩形与可选区域没有交集，无法进行布局优化。")
+        self.allowed_area_polygon = allowed
+
+    def _xy_to_lon_lat(self, x: float, y: float) -> Tuple[float, float]:
+        """将风电场局部米制坐标转换为经纬度。"""
+        w = self.farm_bounds[1]
+        h = self.farm_bounds[3]
+        delta_lon, delta_lat = meters_to_degrees(
+            self.center_lat,
+            x - w / 2,
+            y - h / 2,
+        )
+        lon = self.center_lon + delta_lon
+        lat = self.center_lat + delta_lat
+        return float(lon), float(lat)
+
+    def _lon_lat_to_xy(self, lon: float, lat: float) -> Tuple[float, float]:
+        """将经纬度转换为风电场局部米制坐标。"""
+        w = self.farm_bounds[1]
+        h = self.farm_bounds[3]
+        dx_m, dy_m = degrees_to_meters(
+            self.center_lat,
+            lat - self.center_lat,
+            lon - self.center_lon,
+        )
+        x = float(dx_m + w / 2)
+        y = float(dy_m + h / 2)
+        return x, y
+
+    def _is_xy_in_allowed_area(self, x: float, y: float) -> bool:
+        """检查局部坐标是否位于允许区域内。"""
+        if self.allowed_area_polygon is None:
+            return True
+        lon, lat = self._xy_to_lon_lat(x, y)
+        return bool(self.allowed_area_polygon.covers(Point(lon, lat)))
+
+    def _repair_xy_to_allowed_area(self, x: float, y: float) -> Tuple[float, float]:
+        """将局部坐标修复到允许区域内。"""
+        x = float(min(max(x, self.farm_bounds[0]), self.farm_bounds[1]))
+        y = float(min(max(y, self.farm_bounds[2]), self.farm_bounds[3]))
+        if self.allowed_area_polygon is None:
+            return x, y
+
+        lon, lat = self._xy_to_lon_lat(x, y)
+        p = Point(lon, lat)
+        if self.allowed_area_polygon.covers(p):
+            return x, y
+
+        nearest = nearest_points(p, self.allowed_area_polygon)[1]
+        rx, ry = self._lon_lat_to_xy(float(nearest.x), float(nearest.y))
+        rx = float(min(max(rx, self.farm_bounds[0]), self.farm_bounds[1]))
+        ry = float(min(max(ry, self.farm_bounds[2]), self.farm_bounds[3]))
+        return rx, ry
     
     def _fitness_function(self, positions: np.ndarray) -> float:
         """
@@ -188,6 +258,9 @@ class LayoutOptimizer:
         """
         # 转换为位置元组列表
         positions_list = [(p[0], p[1]) for p in positions]
+        for x, y in positions_list:
+            if not self._is_xy_in_allowed_area(float(x), float(y)):
+                return float('inf')
         
         # 计算有效风速 (考虑尾流)
         effective_velocities = self.multi_wake_model.calculate_all_effective_velocities(
@@ -210,6 +283,7 @@ class LayoutOptimizer:
         
         # 计算LCOE
         economic = self.economic_calculator.calculate_all(
+            self.num_turbines,
             total_capacity,
             self.distance_to_substation,
             total_aep
@@ -242,6 +316,8 @@ class LayoutOptimizer:
             num_turbines=self.num_turbines,
             farm_bounds=self.farm_bounds,
             min_spacing=self.min_spacing,
+            point_validator=self._is_xy_in_allowed_area,
+            point_repair=self._repair_xy_to_allowed_area,
             population_size=population_size,
             max_iterations=max_iterations
         )
@@ -278,20 +354,11 @@ class LayoutOptimizer:
         clamped_xy: List[Tuple[float, float]] = []
         clamped_latlon: List[Tuple[float, float]] = []
         for pos in positions:
-            delta_lon, delta_lat = meters_to_degrees(
-                self.center_lat,
-                pos[0] - w / 2,
-                pos[1] - h / 2,
-            )
-            lat = self.center_lat + delta_lat
-            lon = self.center_lon + delta_lon
+            nx, ny = self._repair_xy_to_allowed_area(float(pos[0]), float(pos[1]))
+            lon, lat = self._xy_to_lon_lat(nx, ny)
             lat = float(min(max(lat, min_lat), max_lat))
             lon = float(min(max(lon, min_lon), max_lon))
-            dla = lat - self.center_lat
-            dlo = lon - self.center_lon
-            dx_m, dy_m = degrees_to_meters(self.center_lat, dla, dlo)
-            nx = float(dx_m + w / 2)
-            ny = float(dy_m + h / 2)
+            nx, ny = self._lon_lat_to_xy(lon, lat)
             clamped_xy.append((nx, ny))
             clamped_latlon.append((lat, lon))
 
@@ -334,6 +401,7 @@ class LayoutOptimizer:
         # 计算经济指标
         total_capacity = self.num_turbines * self.rated_power
         economic = self.economic_calculator.calculate_all(
+            self.num_turbines,
             total_capacity,
             self.distance_to_substation,
             total_aep

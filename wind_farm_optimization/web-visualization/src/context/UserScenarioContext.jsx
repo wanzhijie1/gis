@@ -72,13 +72,19 @@ export function UserScenarioProvider ({ children }) {
 
       setCustomFarms(data.farms)
       setCustomTurbines(data.turbines || {})
+      const warning =
+        data.farms.length < numFarms
+          ? `当前约束下仅找到 ${data.farms.length} 个可行风电场位置，少于请求的 ${numFarms} 个。已取消候选区域分数阈值，但仍受风电场最小间距、可用区域边界和候选网格点数限制。`
+          : null
       setMeta({
         fileName: fileName || 'upload.csv',
         numFarms: data.farms.length,
+        requestedNumFarms: numFarms,
         turbinesPerFarm,
-        backend: true
+        backend: true,
+        warning
       })
-      return { ok: true }
+      return { ok: true, warning }
     },
     []
   )

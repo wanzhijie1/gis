@@ -257,8 +257,8 @@ class EconomicCalculator:
     
     def __init__(
         self,
-        turbine_cost_per_kw: float = 6000.0,
-        transmission_cost_per_km_kw: float = 80.0,
+        turbine_cost_per_unit: float = ECONOMIC.turbine_cost_per_unit,
+        transmission_cost_per_km_kw: float = ECONOMIC.transmission_cost_per_km_kw,
         operation_cost_rate: float = 0.02,
         electricity_price: float = 0.5,
         discount_rate: float = 0.08,
@@ -268,14 +268,14 @@ class EconomicCalculator:
         初始化经济计算器
         
         Args:
-            turbine_cost_per_kw: 风机成本 (元/kW)
+            turbine_cost_per_unit: 风机单台建设成本 (元/台)
             transmission_cost_per_km_kw: 传输成本 (元/km·kW)
             operation_cost_rate: 年运维成本率
             electricity_price: 电价 (元/kWh)
             discount_rate: 折现率
             project_lifetime: 项目寿命 (年)
         """
-        self.turbine_cost_per_kw = turbine_cost_per_kw
+        self.turbine_cost_per_unit = turbine_cost_per_unit
         self.transmission_cost_per_km_kw = transmission_cost_per_km_kw
         self.operation_cost_rate = operation_cost_rate
         self.electricity_price = electricity_price
@@ -284,6 +284,7 @@ class EconomicCalculator:
     
     def calculate_investment(
         self,
+        num_turbines: int,
         total_capacity_kw: float,
         transmission_distance_km: float
     ) -> float:
@@ -292,23 +293,25 @@ class EconomicCalculator:
         
         公式:
         ─────────────────────────────────────────────────────────
-        I = C_turbine × P + C_trans × D × P
+        I = C_unit × N + C_trans × D × P
         
         其中:
-        - C_turbine: 风机单位成本 (元/kW)
+        - C_unit: 风机单台建设成本 (元/台)
+        - N: 风机数量
         - C_trans: 传输单位成本 (元/km·kW)
         - P: 总装机容量 (kW)
         - D: 传输距离 (km)
         ─────────────────────────────────────────────────────────
         
         Args:
+            num_turbines: 风机数量
             total_capacity_kw: 总装机容量 (kW)
             transmission_distance_km: 传输距离 (km)
         
         Returns:
             总投资 (元)
         """
-        turbine_cost = self.turbine_cost_per_kw * total_capacity_kw
+        turbine_cost = self.turbine_cost_per_unit * num_turbines
         transmission_cost = (
             self.transmission_cost_per_km_kw * 
             transmission_distance_km * total_capacity_kw
@@ -426,6 +429,7 @@ class EconomicCalculator:
     
     def calculate_all(
         self,
+        num_turbines: int,
         total_capacity_kw: float,
         transmission_distance_km: float,
         annual_energy_kwh: float
@@ -434,6 +438,7 @@ class EconomicCalculator:
         计算所有经济指标
         
         Args:
+            num_turbines: 风机数量
             total_capacity_kw: 总装机容量 (kW)
             transmission_distance_km: 传输距离 (km)
             annual_energy_kwh: 年发电量 (kWh)
@@ -442,7 +447,7 @@ class EconomicCalculator:
             EconomicResult对象
         """
         investment = self.calculate_investment(
-            total_capacity_kw, transmission_distance_km
+            num_turbines, total_capacity_kw, transmission_distance_km
         )
         annual_revenue = annual_energy_kwh * self.electricity_price
         annual_cost = investment * self.operation_cost_rate
@@ -506,7 +511,7 @@ if __name__ == "__main__":
     distance = 15  # km
     aep = 8 * calc.annual_energy(7.5)  # 假设平均风速7.5m/s
     
-    result = econ.calculate_all(capacity, distance, aep)
+    result = econ.calculate_all(8, capacity, distance, aep)
     
     print(f"风电场规模: {capacity/1000:.0f} MW")
     print(f"传输距离: {distance} km")

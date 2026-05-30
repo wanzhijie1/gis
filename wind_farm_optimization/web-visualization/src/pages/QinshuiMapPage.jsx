@@ -65,6 +65,9 @@ function QinshuiMapPage () {
       message.destroy()
       if (r.ok) {
         message.success('沁水县优化完成，地图与表格已更新')
+        if (r.warning) {
+          message.warning(r.warning, 8)
+        }
       } else {
         message.error(r.error, 8)
       }
@@ -347,7 +350,15 @@ function QinshuiMapPage () {
           </div>
           {isCustom && meta && (
             <div style={{ marginTop: 8, fontSize: 12, color: '#666' }}>
-              当前：{meta.fileName} · {meta.numFarms} 场 × {meta.turbinesPerFarm} 机
+              当前：{meta.fileName} ·
+              {meta.requestedNumFarms && meta.requestedNumFarms !== meta.numFarms
+                ? ` 返回 ${meta.numFarms}/${meta.requestedNumFarms} 场 × ${meta.turbinesPerFarm} 机`
+                : ` ${meta.numFarms} 场 × ${meta.turbinesPerFarm} 机`}
+            </div>
+          )}
+          {isCustom && meta?.warning && (
+            <div style={{ marginTop: 6, fontSize: 12, color: '#d46b08' }}>
+              原因：{meta.warning}
             </div>
           )}
           {!farms.length && !isCustom && (

@@ -40,10 +40,10 @@ export const experimentParams = {
     cut_out_speed: 25.0,
     rated_speed_5mw: 10.2,
     rated_speed_6mw: 11.0,
-    cost_5mw: 3000,
-    cost_6mw: 3750,
+    cost_5mw: 1300,
+    cost_6mw: 1300,
     foundation_cost: 50,
-    grid_cost_per_km: 80
+    grid_cost_per_km: 30
   },
   wind: {
     data_height: 100,
